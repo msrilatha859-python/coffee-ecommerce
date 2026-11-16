@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import axios from 'axios';
 
 function Checkout({ cart }) {
     const [formData, setFormData] = useState({
@@ -12,6 +13,9 @@ function Checkout({ cart }) {
     });
 
     const [orderPlaced, setOrderPlaced] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [errorMessage, setErrorMessage] = useState("");
+    const [orderDetails, setOrderDetails] = useState(null);    
 
     const totalItems = cart.reduce(
         (total, item) => total + item.quantity,
@@ -30,20 +34,58 @@ function Checkout({ cart }) {
         });
     };
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
+    
+const handleSubmit = async (e) => {
+    e.preventDefault();
 
-        if (cart.length === 0) {
-            alert("Your cart is empty!");
-            return;
-        }
+    if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+    }
 
-        console.log("Customer Details:", formData);
-        console.log("Order Items:", cart);
-        console.log("Order Total:", subtotal);
+    setIsSubmitting(true);
+    setErrorMessage("");
 
-        setOrderPlaced(true);
+    const orderData = {
+        full_name: formData.fullName,
+        email: formData.email,
+        phone: formData.phone,
+        address: formData.address,
+        city: formData.city,
+        pincode: formData.pincode,
+        items: cart.map((item) => ({
+            product: item.id,
+            quantity: item.quantity,
+        })),
     };
+
+    try {
+        const response = await axios.post(
+            "http://127.0.0.1:8000/api/orders/",
+            orderData
+        );
+
+        console.log("Order Response:", response.data);
+
+        setOrderDetails(response.data.order);
+        setOrderPlaced(true);
+
+    } catch (error) {
+        console.error(
+            "Order Error:",
+            error.response?.data || error.message
+        );
+
+        setErrorMessage(
+            error.response?.data?.error ||
+            "Unable to place your order. Please try again."
+        );
+
+    } finally {
+        setIsSubmitting(false);
+    }
+};
+
 
     if (orderPlaced) {
         return (
@@ -54,15 +96,19 @@ function Checkout({ cart }) {
                     <h1 className="text-3xl font-bold text-[#3b291e] mb-3">
                         Thank You!
                     </h1>
-
-                    <p className="text-gray-600 mb-6">
-                        Your checkout form has been submitted successfully.
+                    <p className="text-gray-600 mb-4">
+                        Your Order has been placed successfully!
                     </p>
-
-                    <p className="text-sm text-gray-500 mb-6">
-                        This is a demo confirmation. Your order has not yet
-                        been saved to the backend.
-                    </p>
+                    {orderDetails && (
+                        <>
+                            <p className="text-sm text-gray-600 mb-2">
+                                Order ID: #{orderDetails.id}
+                            </p>
+                            <p>
+                               Total Amount: ₹{orderDetails.total_amount}
+                            </p>
+                        </>
+                    )}                    
 
                     <Link
                         to="/shop"
@@ -253,14 +299,16 @@ function Checkout({ cart }) {
                                 </div>
 
                             </div>
-
+                            {errorMessage && (
+                                <p className="text-red-600 text-sm">{errorMessage}</p>
+                            )}
                             <button
-                                type="submit"
-                                className="w-full bg-[#755139] text-white py-3 rounded-lg font-semibold hover:bg-[#3b291e] transition"
+                             type="submit"
+                             disabled={isSubmitting}
+                             className="w-full bg-[#755139] text-white py-3 rounded-lg font-semibold hover:bg-[#3b291e] transition disabled:opacity-60"
                             >
-                                Place Demo Order
-                            </button>
-
+                                {isSubmitting ? "Placing Order..." : "Place Order"}
+                             </button>
                         </form>
                     </div>
 
@@ -337,6 +385,7 @@ function Checkout({ cart }) {
             </div>
         </div>
     );
+
 }
 
 export default Checkout;

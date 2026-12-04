@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from 'axios';
 
 function Checkout({ cart }) {
+    const navigate = useNavigate();
     const [formData, setFormData] = useState({
         fullName: "",
         email: "",
@@ -12,10 +13,10 @@ function Checkout({ cart }) {
         pincode: "",
     });
 
-    const [orderPlaced, setOrderPlaced] = useState(false);
+   
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
-    const [orderDetails, setOrderDetails] = useState(null);    
+       
 
     const totalItems = cart.reduce(
         (total, item) => total + item.quantity,
@@ -66,9 +67,11 @@ const handleSubmit = async (e) => {
         );
 
         console.log("Order Response:", response.data);
-
-        setOrderDetails(response.data.order);
-        setOrderPlaced(true);
+        const order = response.data.order;
+        
+        navigate(`/payment/${order.id}`, {
+            state: { order: order},
+        });
 
     } catch (error) {
         console.error(
@@ -85,41 +88,6 @@ const handleSubmit = async (e) => {
         setIsSubmitting(false);
     }
 };
-
-
-    if (orderPlaced) {
-        return (
-            <div className="min-h-screen bg-[#fcf8f3] flex items-center justify-center px-4">
-                <div className="bg-white rounded-2xl shadow-lg p-8 max-w-lg w-full text-center">
-                    <div className="text-5xl mb-4">☕</div>
-
-                    <h1 className="text-3xl font-bold text-[#3b291e] mb-3">
-                        Thank You!
-                    </h1>
-                    <p className="text-gray-600 mb-4">
-                        Your Order has been placed successfully!
-                    </p>
-                    {orderDetails && (
-                        <>
-                            <p className="text-sm text-gray-600 mb-2">
-                                Order ID: #{orderDetails.id}
-                            </p>
-                            <p>
-                               Total Amount: ₹{orderDetails.total_amount}
-                            </p>
-                        </>
-                    )}                    
-
-                    <Link
-                        to="/shop"
-                        className="inline-block bg-[#755139] text-white px-6 py-3 rounded-lg hover:bg-[#3b291e] transition"
-                    >
-                        Continue Shopping
-                    </Link>
-                </div>
-            </div>
-        );
-    }
 
     if (cart.length === 0) {
         return (

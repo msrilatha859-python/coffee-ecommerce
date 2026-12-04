@@ -13,6 +13,7 @@ import SignIn from "./pages/signin.jsx";
 import Register from "./pages/register.jsx";
 import Login from "./pages/login.jsx";
 import Checkout from "./pages/checkout.jsx";
+import Payment from "./pages/payment.jsx";
 
 function App() {
   const dummyProducts = [
@@ -161,6 +162,10 @@ function App() {
         <Route
           path="/checkout"
           element={<Checkout cart={cart} />} />
+         <Route
+  path="/payment/:orderId"
+  element={<Payment onPaymentSuccess={() => setCart([])} />}
+/>
 
         <Route path="/signin" element={<SignIn />} />
         <Route path="/register" element={<Register />} />

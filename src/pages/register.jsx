@@ -24,9 +24,10 @@ function Register() {
       console.log(res.data);
       alert("User Registered Successfully");
 
-    } catch (error) {
-      console.log(error);
-    }
+    }  catch (error) {
+    console.log("Registration error:", error.response?.data);
+    console.log("Full error:", error);
+}
   };
 
   return (

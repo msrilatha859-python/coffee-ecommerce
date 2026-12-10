@@ -61,11 +61,24 @@ const handleSubmit = async (e) => {
     };
 
     try {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+            alert("Please login before place your order.");
+            navigate("/signin");
+            return;
+        }
+
         const response = await axios.post(
             "http://127.0.0.1:8000/api/orders/",
-            orderData
-        );
-
+            orderData,
+            {
+                headers: {
+                    Authorizatiion: `Bearer ${token}`,
+                },
+            }
+        );       
+   
         console.log("Order Response:", response.data);
         const order = response.data.order;
         
@@ -86,7 +99,7 @@ const handleSubmit = async (e) => {
 
     } finally {
         setIsSubmitting(false);
-    }
+    }    
 };
 
     if (cart.length === 0) {
@@ -98,7 +111,7 @@ const handleSubmit = async (e) => {
 
                 <Link
                     to="/shop"
-                    className="bg-[#755139] text-white px-6 py-3 rounded-lg hover:bg-[#3b291e] transition"
+                    className="bg-[#bb7648] text-white px-6 py-3 rounded-lg hover:bg-[#3b291e] transition"
                 >
                     Browse Products
                 </Link>

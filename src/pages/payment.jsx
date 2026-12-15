@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import { useLocation, useParams, Link } from "react-router-dom";
-import axios from "axios";
+import api from "../api";
 
 function Payment( { onPaymentSuccess }) {
     const { orderId } = useParams();
@@ -16,12 +16,13 @@ function Payment( { onPaymentSuccess }) {
     const [paymentDetails, setPaymentDetails] = useState(null);
 
     const handlePayment = async (result) => {
+
         setIsProcessing(true);
         setErrorMessage("");
 
         try {
-            const response = await axios.post(
-                `http://127.0.0.1:8000/api/orders/${orderId}/simulate-payment/`,
+            const response = await api.post(
+                `/orders/${orderId}/simulate-payment/`,
                 {
                     payment_method: paymentMethod,
                     result: result,

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from 'axios';
+import api from '../api';
 
 function Checkout({ cart }) {
     const navigate = useNavigate();
@@ -63,21 +63,18 @@ const handleSubmit = async (e) => {
     try {
         const token = localStorage.getItem("token");
 
-        if (!token) {
-            alert("Please login before place your order.");
+        if(!token) {
+
+            alert("Please login before placing the order.");
             navigate("/signin");
             return;
         }
 
-        const response = await axios.post(
-            "http://127.0.0.1:8000/api/orders/",
-            orderData,
-            {
-                headers: {
-                    Authorizatiion: `Bearer ${token}`,
-                },
-            }
+        const response = await api.post(
+            "/orders/",
+            orderData
         );       
+            
    
         console.log("Order Response:", response.data);
         const order = response.data.order;
@@ -171,7 +168,7 @@ const handleSubmit = async (e) => {
                                         className="block text-sm font-medium text-gray-700 mb-2"
                                     >
                                         Email Address
-                                    </label>
+                                    </label>                                    
 
                                     <input
                                         id="email"

@@ -27,7 +27,7 @@ function Payment( { onPaymentSuccess }) {
                     payment_method: paymentMethod,
                     result: result,
                 }
-            );
+            );            
 
             setPaymentDetails(response.data.payment);
             setPaymentStatus(response.data.payment.status);

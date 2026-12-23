@@ -1,6 +1,13 @@
+
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import {FaBars, FaTimes, FaShoppingCart, FaSearch,FaUser} from "react-icons/fa";
+import {
+  FaBars,
+  FaTimes,
+  FaShoppingCart,
+  FaSearch,
+  FaUser
+} from "react-icons/fa";
 
 function Navbar({ cartCount }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -23,14 +30,21 @@ function Navbar({ cartCount }) {
           <Link to="/">
             <li className="hover:text-white cursor-pointer">Home</li>
           </Link>
+
           <Link to="/shop">
             <li className="hover:text-white cursor-pointer">Shop</li>
           </Link>
+
           <Link to="/about">
             <li className="hover:text-white cursor-pointer">About</li>
           </Link>
+
           <Link to="/contactus">
             <li className="hover:text-white cursor-pointer">Contact</li>
+          </Link>
+
+          <Link to="/my-orders">
+            <li className="hover:text-white cursor-pointer">My Orders</li>
           </Link>
         </ul>
 
@@ -42,6 +56,7 @@ function Navbar({ cartCount }) {
           {/* Cart */}
           <Link to="/cart" className="relative">
             <FaShoppingCart className="hover:text-white transition" />
+
             <span className="absolute -top-2 -right-3 bg-white text-black text-xs px-2 py-0.5 rounded-full font-bold">
               {cartCount}
             </span>
@@ -58,6 +73,7 @@ function Navbar({ cartCount }) {
 
           <Link to="/cart" className="relative">
             <FaShoppingCart />
+
             <span className="absolute -top-2 -right-3 bg-white text-black text-xs px-2 py-0.5 rounded-full font-bold">
               {cartCount}
             </span>
@@ -80,18 +96,27 @@ function Navbar({ cartCount }) {
       {isOpen && (
         <div className="md:hidden bg-[#b89372] mt-3 py-4">
           <ul className="flex flex-col items-center gap-4 text-lg font-semibold text-white">
+
             <Link to="/" onClick={() => setIsOpen(false)}>
               <li>Home</li>
             </Link>
+
             <Link to="/shop" onClick={() => setIsOpen(false)}>
               <li>Shop</li>
             </Link>
+
             <Link to="/about" onClick={() => setIsOpen(false)}>
               <li>About</li>
             </Link>
-            <Link to="/contact" onClick={() => setIsOpen(false)}>
+
+            <Link to="/contactus" onClick={() => setIsOpen(false)}>
               <li>Contact</li>
             </Link>
+
+            <Link to="/my-orders" onClick={() => setIsOpen(false)}>
+              <li>My Orders</li>
+            </Link>
+
           </ul>
         </div>
       )}

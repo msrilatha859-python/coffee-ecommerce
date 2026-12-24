@@ -1,12 +1,25 @@
+
 import axios from "axios";
 
+const API_URL =
+    import.meta.env.VITE_API_BASE_URL ||
+    "http://127.0.0.1:8000/api/";
+
 const api = axios.create({
-    baseURL: "http://127.0.0.1:8000/api/",
+    baseURL: API_URL,
 });
 
-// Attach access token to every API request
+// Attach access token to protected API requests
 api.interceptors.request.use(
     (config) => {
+        const isPublicProducts =
+            config.url?.includes("products/") &&
+            config.method?.toLowerCase() === "get";
+
+        if (isPublicProducts) {
+            return config;
+        }
+
         const token = localStorage.getItem("token");
 
         if (token) {
@@ -27,9 +40,14 @@ api.interceptors.response.use(
 
         if (
             error.response?.status === 401 &&
+            originalRequest &&
             !originalRequest._retry &&
             !originalRequest.url?.includes("login/") &&
-            !originalRequest.url?.includes("token/refresh/")
+            !originalRequest.url?.includes("token/refresh/") &&
+            !(
+                originalRequest.url?.includes("products/") &&
+                originalRequest.method?.toLowerCase() === "get"
+            )
         ) {
             originalRequest._retry = true;
 
@@ -43,7 +61,7 @@ api.interceptors.response.use(
 
             try {
                 const response = await axios.post(
-                    "http://127.0.0.1:8000/api/token/refresh/",
+                    `${API_URL}token/refresh/`,
                     {
                         refresh: refreshToken,
                     }

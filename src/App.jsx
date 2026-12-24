@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router-dom";
 import { useState, useEffect } from "react";
 import axios from "axios";
 
+import api from "./api";
 import Navbar from "./components/navbar.jsx";
 import Footer from "./components/footer.jsx";
 import Home from "./pages/home.jsx";
@@ -51,27 +52,23 @@ function App() {
   });
 
   // Fetch products from Django REST Framework
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-
-    axios
-      .get("https://restapi-django-5nhm.onrender.com/api/products/", {
-        headers: token
-          ? { Authorization: `Bearer ${token}` }
-          : {},
-      })
-      .then((response) => {
-        if (response.data && response.data.length > 0) {
-          setProducts(response.data);
-        } else {
-          setProducts(dummyProducts);
-        }
-      })
-      .catch((error) => {
-        console.error("Product API failed:", error);
+  
+useEffect(() => {
+  api
+    .get("/products/")
+    .then((response) => {
+      if (response.data && response.data.length > 0) {
+        setProducts(response.data);
+      } else {
         setProducts(dummyProducts);
-      });
-  }, []);
+      }
+    })
+    .catch((error) => {
+      console.error("Product API failed:", error);
+      setProducts(dummyProducts);
+    });
+}, []);
+
 
   // Save cart whenever it changes
   useEffect(() => {
